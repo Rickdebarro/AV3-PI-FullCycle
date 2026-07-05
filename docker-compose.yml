@@ -1,0 +1,40 @@
+services:
+  frontend:
+    image: rickbarros/finances-frontend:0.8.0
+    ports:
+      - "4200:4200"
+    depends_on:
+      - backend
+
+  backend:
+    image: rickbarros/finances-backend:0.5.3
+    environment:
+      POSTGRES_HOST: database
+      POSTGRES_PORT: 5432
+      POSTGRES_DATABASE: finances
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_CREATE_DROP: update
+      SECRET_KEY: "Xk3p9d2Lm5qR8vN1jF6tY0zA4bC7wE2sH9uK3oI5xP0="
+      JWT_EXPIRATION_TIME: 3600000
+      CORS_ALLOWED_ORIGINS: http://localhost:4200
+      SWAGGER_ENABLED: "true"
+    ports:
+      - "8080:8080"
+    depends_on:
+      - database
+
+  database:
+    image: postgres:16.3
+    restart: always
+    environment:
+      POSTGRES_DB: finances
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+volumes:
+  pgdata:
